@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI辅助-科研赋能大赛 — 探索智能科研新边界</title>
+    <style>
+        :root {
+            --deep-purple: #3B0B5E;
+            --purple: #5B21B6;
+            --blue: #3B82F6;
+            --indigo: #4F46E5;
+            --light-purple: #8B5CF6;
+            --pink-purple: #A78BFA;
+            --soft-pink: #C4B5FD;
+            --card-bg: rgba(20, 15, 50, 0.55);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.82);
+            --text-tertiary: rgba(255, 255, 255, 0.6);
+            --glow-purple: rgba(139, 92, 246, 0.5);
+            --glow-blue: rgba(59, 130, 246, 0.45);
+            --glow-pink: rgba(167, 139, 250, 0.4);
+            --gold: #FBBF24;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(139, 92, 246, 0.4) transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.7);
+        }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            background: #0a0a1a;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.65;
+            font-size: 1.05rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+            will-change: transform;
+        }
+        .bg-orb--1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(107,33,168,0.7) 0%, rgba(91,33,182,0.35) 35%, transparent 70%);
+            top: -15%; left: -10%;
+            animation: orbFloat1 18s ease-in-out infinite;
+        }
+        .bg-orb--2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.65) 0%, rgba(79,70,229,0.3) 35%, transparent 70%);
+            top: 40%; right: -12%;
+            animation: orbFloat2 22s ease-in-out infinite;
+        }
+        .bg-orb--3 {
+            width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(139,92,246,0.6) 0%, rgba(167,139,250,0.3) 35%, transparent 70%);
+            bottom: -10%; left: 30%;
+            animation: orbFloat3 20s ease-in-out infinite;
+        }
+        .bg-orb--4 {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(196,181,253,0.5) 0%, rgba(139,92,246,0.25) 40%, transparent 72%);
+            top: 55%; left: -8%;
+            animation: orbFloat4 16s ease-in-out infinite;
+        }
+        .bg-orb--5 {
+            width: 380px; height: 380px;
+            background: radial-gradient(circle, rgba(79,70,229,0.55) 0%, rgba(59,130,246,0.25) 38%, transparent 68%);
+            top: 5%; right: 25%;
+            animation: orbFloat5 24s ease-in-out infinite;
+        }
+        @keyframes orbFloat1 {
+            0%,100%{ transform: translate(0,0) scale(1); }
+            25%{ transform: translate(120px,80px) scale(1.15); }
+            50%{ transform: translate(40px,-30px) scale(0.9); }
+            75%{ transform: translate(-60px,50px) scale(1.08); }
+        }
+        @keyframes orbFloat2 {
+            0%,100%{ transform: translate(0,0) scale(1); }
+            25%{ transform: translate(-90px,-70px) scale(1.12); }
+            50%{ transform: translate(-30px,60px) scale(0.88); }
+            75%{ transform: translate(70px,-40px) scale(1.05); }
+        }
+        @keyframes orbFloat3 {
+            0%,100%{ transform: translate(0,0) scale(1); }
+            25%{ transform: translate(80px,-60px) scale(1.1); }
+            50%{ transform: translate(-50px,-20px) scale(0.92); }
+            75%{ transform: translate(30px,70px) scale(1.06); }
+        }
+        @keyframes orbFloat4 {
+            0%,100%{ transform: translate(0,0) scale(1); }
+            33%{ transform: translate(60px,-40px) scale(1.14); }
+            66%{ transform: translate(-40px,30px) scale(0.9); }
+        }
+        @keyframes orbFloat5 {
+            0%,100%{ transform: translate(0,0) scale(1); }
+            30%{ transform: translate(-70px,55px) scale(1.08); }
+            60%{ transform: translate(45px,-35px) scale(0.93); }
+            85%{ transform: translate(-20px,-55px) scale(1.1); }
+        }
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ 导航栏 ============ */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 100;
+            padding: 18px 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+        .navbar.scrolled {
+            background: rgba(10,10,30,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 44px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+        }
+        .navbar__logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.35rem;
+            letter-spacing: 0.03em;
+            color: #fff;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .navbar__logo-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #7C3AED, #3B82F6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            box-shadow: 0 0 22px rgba(124,58,237,0.5);
+            flex-shrink: 0;
+        }
+        .navbar__links {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .navbar__links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: all 0.25s ease;
+            position: relative;
+            padding: 4px 0;
+        }
+        .navbar__links a::after {
+            content: '';
+            position: absolute;
+            bottom: -3px; left: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, #A78BFA, #60A5FA);
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+        .navbar__links a:hover { color: #fff; }
+        .navbar__links a:hover::after { width: 100%; }
+        .navbar__cta {
+            background: linear-gradient(135deg, #7C3AED, #4F46E5);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 28px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .navbar__cta:hover {
+            box-shadow: 0 6px 30px rgba(124,58,237,0.65);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #8B5CF6, #6366F1);
+        }
+        .navbar__menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 101;
+        }
+        .navbar__menu-toggle span {
+            display: block;
+            width: 28px; height: 2.5px;
+            background: #fff;
+            border-radius: 2px;
+            margin: 6px 0;
+            transition: all 0.3s ease;
+        }
+
+        /* ============ HERO区域 ============ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 130px 48px 90px;
+            position: relative;
+            text-align: center;
+        }
+        .hero__inner {
+            max-width: 960px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hero__badge {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 32px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: #C4B5FD;
+            margin-bottom: 16px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        .hero__group {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 16px;
+            animation: fadeInUp 0.8s ease-out 0.08s both;
+            text-shadow: 0 0 22px rgba(167, 139, 250, 0.5), 0 0 60px rgba(139, 92, 246, 0.3);
+            position: relative;
+            display: inline-block;
+        }
+        .hero__group::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: 50%;
+            transform: translateX(-50%);
+            width: 80px; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.8), transparent);
+            border-radius: 2px;
+        }
+        .hero__title {
+            font-size: clamp(3.4rem, 7.5vw, 6.2rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.08;
+            margin-bottom: 14px;
+            background: linear-gradient(180deg, #ffffff 0%, #e8e0ff 28%, #c4b5fd 58%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(167, 139, 250, 0.55));
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+        @keyframes titleGlow {
+            0%,100%{ filter: drop-shadow(0 2px 10px rgba(167,139,250,0.55)); }
+            50%{ filter: drop-shadow(0 4px 24px rgba(167,139,250,0.8)) drop-shadow(0 0 50px rgba(139,92,246,0.45)); }
+        }
+        .hero__subtitle {
+            font-size: clamp(1.3rem, 2.3vw, 1.6rem);
+            font-weight: 300;
+            color: rgba(255,255,255,0.82);
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease-out 0.15s both;
+        }
+        .hero__description {
+            font-size: 1.12rem;
+            color: rgba(255,255,255,0.7);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            line-height: 1.75;
+            animation: fadeInUp 0.8s ease-out 0.25s both;
+        }
+        .hero__actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.35s both;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border-radius: 32px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            border: none;
+            transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn--primary {
+            background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 50%, #3B82F6 100%);
+            color: #fff;
+            box-shadow: 0 6px 26px rgba(124,58,237,0.45), 0 0 0 0 rgba(124,58,237,0.3);
+            background-size: 200% 100%;
+            background-position: 0% 50%;
+            animation: btnShimmer 4s ease-in-out infinite;
+        }
+        @keyframes btnShimmer {
+            0%,100%{ background-position: 0% 50%; }
+            50%{ background-position: 100% 50%; }
+        }
+        .btn--primary:hover {
+            box-shadow: 0 12px 40px rgba(124,58,237,0.6), 0 0 0 14px rgba(124,58,237,0.08);
+            transform: translateY(-3px);
+        }
+        .btn--outline {
+            background: transparent;
+            color: #fff;
+            border: 1.5px solid rgba(255,255,255,0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            font-size: 1.1rem;
+            padding: 16px 36px;
+        }
+        .btn--outline:hover {
+            border-color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.06);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+        }
+        .btn__arrow {
+            transition: transform 0.3s ease;
+            font-size: 1.15em;
+        }
+        .btn:hover .btn__arrow { transform: translateX(5px); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(35px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 44px; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.55);
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            animation: bounceDown 2s ease-in-out infinite;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .scroll-indicator__line {
+            width: 2px; height: 40px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0));
+            border-radius: 1px;
+        }
+        @keyframes bounceDown {
+            0%,100%{ transform: translateX(-50%) translateY(0); }
+            50%{ transform: translateX(-50%) translateY(16px); }
+        }
+
+        /* ============ 通用SECTION ============ */
+        .section {
+            padding: 90px 48px;
+            position: relative;
+            z-index: 1;
+        }
+        .section__inner {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+        .section__label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: #A78BFA;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .section__title {
+            font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 18px;
+            color: #fff;
+            position: relative;
+            display: inline-block;
+        }
+        .section__title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px; left: 0;
+            width: 56px; height: 3.5px;
+            background: linear-gradient(90deg, #A78BFA, #60A5FA);
+            border-radius: 2px;
+        }
+        .section__desc {
+            color: rgba(255,255,255,0.75);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+            line-height: 1.75;
+            max-width: 740px;
+            margin-bottom: 44px;
+        }
+        .section__desc strong { color: #C4B5FD; font-weight: 600; }
+        .section__note {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            font-style: italic;
+            letter-spacing: 0.03em;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* ============ 信息卡片通用 ============ */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 24px;
+            margin-top: 14px;
+        }
+        .info-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 32px 28px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-card:hover {
+            border-color: rgba(167,139,250,0.38);
+            box-shadow: 0 14px 40px rgba(0,0,0,0.32);
+            transform: translateY(-4px);
+        }
+        .info-card__icon {
+            font-size: 2.3rem;
+            margin-bottom: 14px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(167,139,250,0.4));
+        }
+        .info-card__title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .info-card__desc {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.66);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        /* ============ 赛程安排 - 流程卡片 ============ */
+        .schedule-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .schedule-step {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 30px 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            flex: 1 1 220px;
+            max-width: 260px;
+            text-align: center;
+            transition: all 0.35s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .schedule-step:hover {
+            border-color: rgba(167,139,250,0.5);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(167,139,250,0.15) inset;
+            transform: translateY(-6px);
+        }
+        .schedule-step__icon {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7C3AED, #4F46E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 0 20px rgba(124,58,237,0.5);
+            margin-bottom: 4px;
+        }
+        .schedule-step__title {
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.03em;
+            color: #fff;
+        }
+        .schedule-step__desc {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.65);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        .schedule-arrow {
+            display: none;
+        }
+
+        /* ============ 评分标准卡片 ============ */
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .criteria-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 28px 24px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: all 0.35s ease;
+            border-left: 4px solid;
+        }
+        .criteria-card:nth-child(1) { border-left-color: #A78BFA; }
+        .criteria-card:nth-child(2) { border-left-color: #60A5FA; }
+        .criteria-card:nth-child(3) { border-left-color: #C084FC; }
+        .criteria-card:nth-child(4) { border-left-color: #FBBF24; }
+        .criteria-card:hover {
+            border-color: rgba(167,139,250,0.4);
+            box-shadow: 0 14px 40px rgba(0,0,0,0.3);
+            transform: translateY(-4px);
+        }
+        .criteria-card__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .criteria-card__title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.02em;
+            color: #fff;
+        }
+        .criteria-card__score {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--pink-purple);
+            white-space: nowrap;
+        }
+        .criteria-level {
+            margin-bottom: 10px;
+        }
+        .criteria-level__tag {
+            display: inline-block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-right: 6px;
+            background: rgba(167,139,250,0.2);
+            color: #C4B5FD;
+            letter-spacing: 0.04em;
+        }
+        .criteria-level__range {
+            font-weight: 300;
+            color: rgba(255,255,255,0.55);
+            font-size: 0.8rem;
+        }
+        .criteria-level__desc {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.65);
+            line-height: 1.55;
+            margin-top: 2px;
+            font-weight: 300;
+        }
+
+        /* ============ 奖项卡片区域 ============ */
+        .prizes-grid {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            align-items: stretch;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+        .prize-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 40px 32px 34px;
+            text-align: center;
+            flex: 1;
+            min-width: 210px;
+            max-width: 270px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .prize-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, rgba(139,92,246,0.08) 0%, transparent 65%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .prize-card:hover::before { opacity: 1; }
+        .prize-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(167,139,250,0.4);
+            box-shadow: 0 24px 56px rgba(0,0,0,0.4), 0 0 0 1px rgba(167,139,250,0.2) inset;
+        }
+        .prize-card--gold {
+            border-color: rgba(251,191,36,0.5);
+            background: rgba(30,20,60,0.62);
+            box-shadow: 0 0 48px rgba(251,191,36,0.18);
+            max-width: 290px;
+            transform: scale(1.05);
+            z-index: 2;
+        }
+        .prize-card--gold:hover {
+            box-shadow: 0 28px 64px rgba(0,0,0,0.48), 0 0 70px rgba(251,191,36,0.28), 0 0 0 1px rgba(251,191,36,0.32) inset;
+            transform: translateY(-12px) scale(1.05);
+            border-color: rgba(251,191,36,0.65);
+        }
+        .prize-card--gold .prize-card__icon {
+            background: linear-gradient(135deg, #FBBF24, #F59E0B);
+            box-shadow: 0 0 34px rgba(251,191,36,0.55);
+        }
+        .prize-card__icon {
+            width: 62px; height: 62px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7C3AED, #6366F1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 0 28px rgba(124,58,237,0.45);
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .prize-card__rank {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            color: #A78BFA;
+            text-transform: uppercase;
+        }
+        .prize-card--gold .prize-card__rank { color: #FBBF24; }
+        .prize-card__amount {
+            font-size: 3.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(180deg, #ffffff 0%, #e0d5ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+        .prize-card--gold .prize-card__amount {
+            font-size: 3.6rem;
+            background: linear-gradient(180deg, #FFF7D6 0%, #FBBF24 50%, #F59E0B 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(251,191,36,0.55));
+        }
+        .prize-card__currency { font-size: 1.05rem; font-weight: 500; color: rgba(255,255,255,0.72); }
+        .prize-card__detail { font-size: 0.9rem; color: rgba(255,255,255,0.58); letter-spacing: 0.04em; }
+        .prize-card__glow-dot {
+            position: absolute;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #fff;
+            top: 20px; right: 24px;
+            opacity: 0.7;
+            animation: dotPulse 2.5s ease-in-out infinite;
+        }
+        @keyframes dotPulse {
+            0%,100%{ opacity: 0.4; box-shadow: 0 0 4px #fff; }
+            50%{ opacity: 1; box-shadow: 0 0 18px #A78BFA, 0 0 34px rgba(167,139,250,0.6); }
+        }
+
+        /* 参与奖卡片 */
+        .participation-card {
+            background: rgba(25,18,60,0.55);
+            border: 2px dashed rgba(251,191,36,0.5);
+            border-radius: 24px;
+            padding: 32px 44px;
+            text-align: center;
+            max-width: 620px;
+            margin: 32px auto 0;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            justify-content: center;
+            flex-wrap: wrap;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+            animation: participationGlow 3s ease-in-out infinite;
+        }
+        @keyframes participationGlow {
+            0%,100%{ box-shadow: 0 0 20px rgba(251,191,36,0.2), 0 8px 32px rgba(0,0,0,0.3); }
+            50%{ box-shadow: 0 0 40px rgba(251,191,36,0.4), 0 12px 44px rgba(0,0,0,0.4); }
+        }
+        .participation-card:hover {
+            border-color: rgba(251,191,36,0.8);
+            background: rgba(35,25,70,0.6);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+            transform: translateY(-6px);
+        }
+        .participation-card__icon {
+            font-size: 3rem;
+            flex-shrink: 0;
+            animation: giftBounce 2s ease-in-out infinite;
+        }
+        @keyframes giftBounce {
+            0%,100%{ transform: translateY(0) scale(1); }
+            30%{ transform: translateY(-8px) scale(1.1); }
+            60%{ transform: translateY(0) scale(0.95); }
+        }
+        .participation-card__text {
+            font-size: 1.15rem;
+            color: rgba(255,255,255,0.85);
+            letter-spacing: 0.04em;
+            text-align: left;
+            line-height: 1.65;
+        }
+        .participation-card__text strong { color: #FBBF24; font-weight: 700; font-size: 1.2rem; }
+        .participation-card__text .highlight {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.15));
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            color: #FDE68A;
+        }
+
+        /* ============ 报名CTA ============ */
+        .cta-section {
+            text-align: center;
+            padding: 110px 48px;
+            position: relative;
+            z-index: 1;
+        }
+        .cta-section__inner {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(20,15,50,0.5);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 56px 48px 44px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .cta-section__icon { font-size: 3rem; filter: drop-shadow(0 0 16px rgba(167,139,250,0.5)); }
+        .cta-section__title {
+            font-size: clamp(1.8rem, 3.2vw, 2.4rem);
+            font-weight: 700;
+        }
+        .cta-section__desc { color: rgba(255,255,255,0.68); font-weight: 300; }
+        .cta-section__inquiry {
+            background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(167,139,250,0.25);
+            border-radius: 16px;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            width: 100%;
+        }
+        .cta-section__inquiry-icon { font-size: 1.8rem; }
+        .cta-section__inquiry-text { color: rgba(255,255,255,0.7); font-size: 0.9rem; }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 44px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.42);
+            font-size: 0.85rem;
+        }
+        .footer span { color: #A78BFA; }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .navbar { padding: 14px 22px; }
+            .navbar.scrolled { padding: 12px 22px; }
+            .navbar__links {
+                position: fixed;
+                top: 0; right: -100%;
+                width: 270px; height: 100vh;
+                background: rgba(15,10,35,0.95);
+                backdrop-filter: blur(30px);
+                flex-direction: column;
+                padding: 100px 32px 32px;
+                gap: 20px;
+                transition: right 0.4s;
+                z-index: 100;
+            }
+            .navbar__links.active { right: 0; }
+            .navbar__menu-toggle { display: block; }
+            .navbar__cta { display: none; }
+            .navbar__cta-mobile { display: inline-block !important; margin-top: 10px; }
+            .hero { padding: 110px 24px 70px; }
+            .section { padding: 60px 24px; }
+            .schedule-grid { flex-direction: column; align-items: center; }
+            .schedule-step { max-width: 100%; width: 100%; }
+            .prizes-grid { gap: 18px; }
+            .prize-card { min-width: 160px; max-width: 100%; padding: 28px 18px; }
+            .prize-card--gold { max-width: 100%; transform: scale(1); order: -1; }
+            .cta-section { padding: 70px 24px; }
+            .cta-section__inner { padding: 36px 24px; }
+            .participation-card { padding: 24px 20px; flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+    <div class="bg-orb bg-orb--4"></div>
+    <div class="bg-orb bg-orb--5"></div>
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="main-content">
+        <nav class="navbar" id="navbar">
+            <a href="#" class="navbar__logo">
+                <div class="navbar__logo-icon">AI</div>
+                AI辅助-科研赋能大赛
+            </a>
+            <ul class="navbar__links" id="navLinks">
+                <li><a href="#hero" data-nav>首页</a></li>
+                <li><a href="#about" data-nav>比赛介绍</a></li>
+                <li><a href="#schedule" data-nav>赛程安排</a></li>
+                <li><a href="#prizes" data-nav>奖项设置</a></li>
+                <li><a href="#theme" data-nav>参赛主题</a></li>
+                <li><a href="#criteria" data-nav>评分标准</a></li>
+                <li><a href="#cta" class="navbar__cta navbar__cta-mobile" style="display:none;">报名参赛</a></li>
+            </ul>
+            <a href="#cta" class="navbar__cta">报名参赛</a>
+            <button class="navbar__menu-toggle" id="menuToggle" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </button>
+        </nav>
+
+        <section class="hero" id="hero">
+            <div class="hero__inner">
+                <div class="hero__badge">🏆 组内赛事 · 现已开放报名</div>
+                <p class="hero__group">喷雾与燃烧课题组</p>
+                <h1 class="hero__title">AI辅助-科研赋能大赛</h1>
+                <p class="hero__subtitle">以智能之力，点燃科研新范式</p>
+                <p class="hero__description">
+                    探索人工智能在科研领域的无限可能——无论是文献分析、实验设计、数据处理，
+                    还是模型构建与学术写作，<br>只要AI为你的科研赋能，这里就是你的舞台。
+                </p>
+                <div class="hero__actions">
+                    <a href="#cta" class="btn btn--primary">立即报名参赛 <span class="btn__arrow">→</span></a>
+                    <a href="#about" class="btn btn--outline">了解更多 <span class="btn__arrow">↓</span></a>
+                </div>
+            </div>
+            <div class="scroll-indicator" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+                <span>向下探索</span>
+                <div class="scroll-indicator__line"></div>
+            </div>
+        </section>
+
+        <section class="section" id="about">
+            <div class="section__inner">
+                <div class="section__label">About the Competition</div>
+                <h2 class="section__title">比赛介绍</h2>
+                <p class="section__desc">
+                    本次大赛旨在鼓励组内成员积极运用AI工具，探索人工智能在科研工作各环节中的创新应用。
+                    我们相信，AI不仅是工具，更是激发科研灵感、提升研究效率、解放双手的强力伙伴。
+                </p>
+                <div class="info-cards">
+                    <div class="info-card"><span class="info-card__icon">🎯</span><h3 class="info-card__title">比赛宗旨</h3><p class="info-card__desc">推动AI技术与科研实践深度融合，鼓励创新思维，发掘AI在学术研究中的多元化应用场景。</p></div>
+                    <div class="info-card"><span class="info-card__icon">🧑‍🔬</span><h3 class="info-card__title">参赛对象</h3><p class="info-card__desc">组内全体成员均可参加，鼓励全体成员积极参赛，分享科研技巧，提升效率。</p></div>
+                    <div class="info-card"><span class="info-card__icon">📅</span><h3 class="info-card__title">时间安排</h3><p class="info-card__desc">报名通道现已开启，作品提交日期及评比时间将在组内通知。后续会在群内通知。</p></div>
+                    <div class="info-card"><span class="info-card__icon">📋</span><h3 class="info-card__title">评审标准</h3><p class="info-card__desc">综合考量AI应用的创新性、实用性、有效性及对科研工作的实际帮助价值。</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 赛程安排 -->
+        <section class="section" id="schedule">
+            <div class="section__inner">
+                <div class="section__label">Schedule</div>
+                <h2 class="section__title">赛程安排</h2>
+                <p class="section__desc">
+                    比赛分为报名、作品提交、展示与打分、颁奖四个阶段，全程公开透明。
+                </p>
+                <div class="schedule-grid">
+                    <div class="schedule-step">
+                        <div class="schedule-step__icon">📝</div>
+                        <h3 class="schedule-step__title">1. 在线报名</h3>
+                        <p class="schedule-step__desc">填写基本信息完成登记，用于赛事筹备与人数统计，报名后即可开始准备作品。</p>
+                    </div>
+                    <div class="schedule-step">
+                        <div class="schedule-step__icon">📁</div>
+                        <h3 class="schedule-step__title">2. 作品提交</h3>
+                        <p class="schedule-step__desc">提交演示文稿（PPT）即可，欢迎附上关键步骤说明、软件操作流程、AI提示词等佐证材料。</p>
+                    </div>
+                    <div class="schedule-step">
+                        <div class="schedule-step__icon">🎤</div>
+                        <h3 class="schedule-step__title">3. 展示与打分</h3>
+                        <p class="schedule-step__desc">现场展示作品，由导师与课题组同学组成的评审团进行打分，具体构成及权重后续确定。</p>
+                    </div>
+                    <div class="schedule-step">
+                        <div class="schedule-step__icon">🏅</div>
+                        <h3 class="schedule-step__title">4. 颁奖典礼</h3>
+                        <p class="schedule-step__desc">现场展示结束后即时公布结果并颁发奖项，所有参赛者均可获得纪念品与荣誉奖状。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="prizes">
+            <div class="section__inner">
+                <div class="section__label">Awards & Prizes</div>
+                <h2 class="section__title">奖项设置</h2>
+                <p class="section__desc">
+                    丰厚奖金与荣誉证书等你来拿！所有参赛者均可获得精美纪念品与参赛荣誉奖状。
+                    <br><span style="font-size:0.9rem;color:rgba(255,255,255,0.5);">* 各奖项具体名额将根据实际报名人数按比例确定，详情请关注组内后续通知。</span>
+                </p>
+                <div class="prizes-grid">
+                    <div class="prize-card"><div class="prize-card__icon">🥈</div><div class="prize-card__rank">二等奖</div><div class="prize-card__amount">500</div><div class="prize-card__currency">元</div><div class="prize-card__detail">+ 荣誉证书</div></div>
+                    <div class="prize-card prize-card--gold"><div class="prize-card__icon">🥇</div><div class="prize-card__rank">一等奖</div><div class="prize-card__amount">1000</div><div class="prize-card__currency">元</div><div class="prize-card__detail">+ 荣誉证书</div></div>
+                    <div class="prize-card"><div class="prize-card__icon">🥉</div><div class="prize-card__rank">三等奖</div><div class="prize-card__amount">200</div><div class="prize-card__currency">元</div><div class="prize-card__detail">+ 荣誉证书</div></div>
+                </div>
+                <div class="participation-card">
+                    <span class="participation-card__icon">🎁</span>
+                    <p class="participation-card__text">
+                        <strong>🏅 参与即有奖！</strong><br>
+                        所有提交有效作品的参赛者均可获得<br>
+                        <span class="highlight">✨ 精美纪念品 + 参赛荣誉奖状 ✨</span><br>
+                        <span style="font-size:0.85rem;color:rgba(255,255,255,0.5);">以表彰你的积极参与和探索精神</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="theme">
+            <div class="section__inner">
+                <div class="section__label">Competition Themes</div>
+                <h2 class="section__title">参赛主题方向</h2>
+                <p class="section__desc">
+                    比赛主题开放，<strong style="color:#C4B5FD;">AI对科研的用处</strong>是我们的核心关注点。
+                    只要你的作品展示了AI如何帮助解决科研中的问题，无论是哪个环节，都欢迎参赛。
+                </p>
+                <div class="info-cards">
+                    <div class="info-card"><span class="info-card__icon">📚</span><h3 class="info-card__title">文献调研与综述</h3><p class="info-card__desc">利用AI进行文献检索、自动摘要、知识图谱构建、研究趋势分析等。</p></div>
+                    <div class="info-card"><span class="info-card__icon">🔬</span><h3 class="info-card__title">实验设计与优化</h3><p class="info-card__desc">AI辅助实验方案设计、参数优化、结果预测与实验自动化。</p></div>
+                    <div class="info-card"><span class="info-card__icon">📊</span><h3 class="info-card__title">数据分析与建模</h3><p class="info-card__desc">使用AI进行数据清洗、特征工程、统计建模、深度学习与结果可视化。</p></div>
+                    <div class="info-card"><span class="info-card__icon">✍️</span><h3 class="info-card__title">学术写作与润色</h3><p class="info-card__desc">AI辅助论文撰写、语言润色、图表生成、参考文献格式整理等。</p></div>
+                    <div class="info-card"><span class="info-card__icon">💡</span><h3 class="info-card__title">创新应用探索</h3><p class="info-card__desc">任何AI在科研中的创新应用——代码辅助、模拟仿真、跨学科融合等。</p></div>
+                    <div class="info-card"><span class="info-card__icon">🤖</span><h3 class="info-card__title">AI Agent与自动化</h3><p class="info-card__desc">构建科研AI Agent，实现任务自动化、智能工作流与多工具协同。</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 评分标准 -->
+        <section class="section" id="criteria">
+            <div class="section__inner">
+                <div class="section__label">Scoring Criteria</div>
+                <h2 class="section__title">评分标准</h2>
+                <p class="section__desc">
+                    评审将从科研价值、实用性与可复现性、创新性、展示与表达四个维度进行综合评价，满分100分。
+                </p>
+                <div class="criteria-grid">
+                    <!-- 科研价值 -->
+                    <div class="criteria-card">
+                        <div class="criteria-card__header">
+                            <h3 class="criteria-card__title">🔬 科研价值</h3>
+                            <span class="criteria-card__score">满分 40 分</span>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">优秀</span><span class="criteria-level__range">32–40分</span>
+                            <p class="criteria-level__desc">精准解决课题组公认痛点，方法可复用，有明确量化证据支撑。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">良好</span><span class="criteria-level__range">20–31分</span>
+                            <p class="criteria-level__desc">解决真实科研问题，但普适性或效果证据稍弱。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">一般</span><span class="criteria-level__range">0–19分</span>
+                            <p class="criteria-level__desc">问题较个人化，对他人借鉴意义有限。</p>
+                        </div>
+                    </div>
+                    <!-- 实用性与可复现性 -->
+                    <div class="criteria-card">
+                        <div class="criteria-card__header">
+                            <h3 class="criteria-card__title">⚙️ 实用性与可复现性</h3>
+                            <span class="criteria-card__score">满分 25 分</span>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">优秀</span><span class="criteria-level__range">20–25分</span>
+                            <p class="criteria-level__desc">材料完整，无需额外沟通即可复现，上手门槛低。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">良好</span><span class="criteria-level__range">13–19分</span>
+                            <p class="criteria-level__desc">核心步骤清晰，稍加摸索即可复现。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">一般</span><span class="criteria-level__range">0–12分</span>
+                            <p class="criteria-level__desc">材料缺失或关键步骤模糊，难以复现。</p>
+                        </div>
+                    </div>
+                    <!-- 创新性 -->
+                    <div class="criteria-card">
+                        <div class="criteria-card__header">
+                            <h3 class="criteria-card__title">💡 创新性</h3>
+                            <span class="criteria-card__score">满分 20 分</span>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">优秀</span><span class="criteria-level__range">16–20分</span>
+                            <p class="criteria-level__desc">原创性思路，或非显而易见的组合创新。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">良好</span><span class="criteria-level__range">10–15分</span>
+                            <p class="criteria-level__desc">在常见用法上有明显改进或新颖适配。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">一般</span><span class="criteria-level__range">0–9分</span>
+                            <p class="criteria-level__desc">完全常见操作，无额外设计。</p>
+                        </div>
+                    </div>
+                    <!-- 展示与表达 -->
+                    <div class="criteria-card">
+                        <div class="criteria-card__header">
+                            <h3 class="criteria-card__title">🎙️ 展示与表达</h3>
+                            <span class="criteria-card__score">满分 15 分</span>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">优秀</span><span class="criteria-level__range">12–15分</span>
+                            <p class="criteria-level__desc">逻辑清晰，四环节完整，时间控制佳，引人入胜。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">良好</span><span class="criteria-level__range">7–11分</span>
+                            <p class="criteria-level__desc">主要环节清楚，表达流畅但缺乏亮点。</p>
+                        </div>
+                        <div class="criteria-level">
+                            <span class="criteria-level__tag">一般</span><span class="criteria-level__range">0–6分</span>
+                            <p class="criteria-level__desc">结构混乱，重点模糊或严重超时。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section" id="cta">
+            <div class="cta-section__inner">
+                <div class="cta-section__icon">🚀</div>
+                <h2 class="cta-section__title">准备好展示你的AI科研力了吗？</h2>
+                <p class="cta-section__desc">
+                    比赛具体时间及详细赛程安排将通过组内公告发布。<br>
+                    无论你是AI高手还是刚刚入门，只要有一颗探索的心，这里就是你闪耀的舞台。
+                </p>
+                <div class="cta-section__inquiry">
+                    <span class="cta-section__inquiry-icon">💬</span>
+                    <p class="cta-section__inquiry-text">
+                        <strong>有任何疑问？</strong> 关于比赛主题、作品要求或参赛形式，欢迎随时沟通交流。期待你的精彩作品！
+                    </p>
+                </div>
+                <a href="#" class="btn btn--primary" id="ctaBtn">立即报名参赛 <span class="btn__arrow">→</span></a>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>© 2026 <span>AI辅助-科研赋能大赛</span> · 组内赛事 · 学术与智能的碰撞 · Designed with 喷雾与燃烧课题组💜</p>
+            <p style="margin-top:8px;opacity:0.55;">探索AI · 赋能科研 · 共创未来</p>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('bgCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [], orbs = [];
+            const particleCount = 110;
+            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+            resize();
+            window.addEventListener('resize', () => { resize(); initOrbs(); initParticles(); });
+            function initOrbs() {
+                orbs = [];
+                const colors = [{ r:107,g:33,b:168 },{ r:91,g:33,b:182 },{ r:59,g:130,b:246 },{ r:139,g:92,b:246 },{ r:79,g:70,b:229 },{ r:167,g:139,b:250 }];
+                for(let i=0;i<6;i++) orbs.push({ x:Math.random()*width, y:Math.random()*height, radius:110+Math.random()*220, dx:(Math.random()-0.5)*0.3, dy:(Math.random()-0.5)*0.3, color:colors[i], phase:Math.random()*Math.PI*2, amplitude:0.4+Math.random()*0.6 });
+            }
+            function initParticles() { particles = []; for(let i=0;i<particleCount;i++) particles.push({ x:Math.random()*width, y:Math.random()*height, vx:(Math.random()-0.5)*0.55, vy:(Math.random()-0.5)*0.55, radius:1.2+Math.random()*2.8, alpha:0.3+Math.random()*0.5, alphaSpeed:0.003+Math.random()*0.008, alphaPhase:Math.random()*Math.PI*2 }); }
+            initOrbs(); initParticles();
+            function animate(t) {
+                ctx.clearRect(0,0,width,height);
+                orbs.forEach(o=>{ o.x+=o.dx; o.y+=o.dy; if(o.x<-o.radius)o.x=width+o.radius; if(o.x>width+o.radius)o.x=-o.radius; if(o.y<-o.radius)o.y=height+o.radius; if(o.y>height+o.radius)o.y=-o.radius; const osc=Math.sin(t*0.0004+o.phase)*o.amplitude*32; const dx=o.x+osc*Math.cos(o.phase), dy=o.y+osc*Math.sin(o.phase); const g=ctx.createRadialGradient(dx,dy,0,dx,dy,o.radius); g.addColorStop(0,`rgba(${o.color.r},${o.color.g},${o.color.b},0.26)`); g.addColorStop(0.4,`rgba(${o.color.r},${o.color.g},${o.color.b},0.09)`); g.addColorStop(1,'transparent'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(dx,dy,o.radius,0,Math.PI*2); ctx.fill(); });
+                particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<-20)p.x=width+20; if(p.x>width+20)p.x=-20; if(p.y<-20)p.y=height+20; if(p.y>height+20)p.y=-20; p.alpha=0.3+Math.sin(t*p.alphaSpeed+p.alphaPhase)*0.38; const a=Math.max(0.15,Math.min(0.82,p.alpha)); ctx.fillStyle=`rgba(185,165,245,${a})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fill(); });
+                requestAnimationFrame(animate);
+            }
+            requestAnimationFrame(animate);
+            document.addEventListener('mousemove',e=>{ particles.forEach(p=>{ const dx=e.clientX-p.x, dy=e.clientY-p.y, dist=Math.sqrt(dx*dx+dy*dy); if(dist<220){ const f=(220-dist)/220*0.035; p.vx+=dx*f*0.01; p.vy+=dy*f*0.01; p.vx*=0.995; p.vy*=0.995; } }); });
+        })();
+
+        // 导航与移动端菜单
+        const navbar=document.getElementById('navbar'), menuToggle=document.getElementById('menuToggle'), navLinks=document.getElementById('navLinks');
+        window.addEventListener('scroll',()=>{ if(window.scrollY>60) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); },{passive:true});
+        menuToggle.addEventListener('click',()=>{ navLinks.classList.toggle('active'); const s=menuToggle.querySelectorAll('span'); if(navLinks.classList.contains('active')){ s[0].style.transform='rotate(45deg) translate(6px,6px)'; s[1].style.opacity='0'; s[2].style.transform='rotate(-45deg) translate(6px,-6px)'; } else { s[0].style.transform='none'; s[1].style.opacity='1'; s[2].style.transform='none'; } });
+        document.querySelectorAll('[data-nav]').forEach(l=>{ l.addEventListener('click',()=>{ navLinks.classList.remove('active'); const s=menuToggle.querySelectorAll('span'); s[0].style.transform='none'; s[1].style.opacity='1'; s[2].style.transform='none'; }) });
+        document.getElementById('ctaBtn').addEventListener('click',e=>{ e.preventDefault(); alert('📩 比赛时间确定后，请通过组内渠道联系邵欣报名。\n\n期待你的精彩作品！'); });
+        window.addEventListener('scroll',()=>{ const el=document.querySelector('.scroll-indicator'); if(el) el.style.opacity = window.scrollY>100 ? '0' : '1'; },{passive:true});
+    </script>
+</body>
+</html>
